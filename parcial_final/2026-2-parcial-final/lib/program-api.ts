@@ -1,13 +1,13 @@
 import { NewProgram, Program } from "@/interfaces/program.interface";
 import { cacheLife, cacheTag } from "next/cache";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 
 // TODO Reto 1: getPrograms() -> GET /program, cacheado con "use cache", cacheLife y cacheTag("programs")
 export async function getPrograms(limit: number = 1000) {
 
     "use cache"
     cacheLife("minutes");
-    cacheTag("clubs");
+    cacheTag("programs");
 
     const { data } = await api.get<Program[]>("/program", { params: { limit } });
     return data;
@@ -15,6 +15,21 @@ export async function getPrograms(limit: number = 1000) {
 
 // TODO Reto 2: getProgram(id) -> GET /program/:id, cacheado con las etiquetas "programs" y `program-${id}`.
 //   Debe devolver null cuando el programa no existe o el id no es valido (404 / 400)
+export async function getProgram(id: string): Promise<Program | null> {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("programs", `program-${id}`);
+
+    try {
+        const { data } = await api.get<Program>(`/program/${encodeURIComponent(id)}`);
+        return data;
+    } catch (error) {
+
+        if (error instanceof ApiError && error.status === 404) return null;
+        if (error instanceof ApiError && error.status === 400) return null;
+        throw error;
+    }
+}
 
 // TODO Reto 3: createProgram(program: NewProgram, token) -> POST /program
 

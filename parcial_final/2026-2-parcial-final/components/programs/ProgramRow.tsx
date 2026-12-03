@@ -5,7 +5,7 @@ export const ProgramRow = ({ program }: { program: Program }) => {
     return (
         <tr className="border-b border-slate-200 bg-slate-600">
             <td className='p-3'>
-                <Link href={`/clubs/${program.id}`} className='font-semibold text-blue-600 hover:underline'>
+                <Link href={`/programs/${program.id}`} className='font-semibold text-blue-600 hover:underline'>
                     <p className="font-semibold text-lg">{program.name}</p>
                 </Link>
             </td>
